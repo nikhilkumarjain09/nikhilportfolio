@@ -31,7 +31,7 @@ const LANG_COLOR: Record<string, string> = {
   MDX: '#fcb32c',
 }
 
-const HIDE = new Set(['nikhilportfolio', 'docs', 'wa-frontend'])
+const HIDE = new Set(['nikhilportfolio', 'docs', 'wa-frontend', 'docsync'])
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url)
