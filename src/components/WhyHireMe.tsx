@@ -49,7 +49,7 @@ const VALUES: ValueCard[] = [
 
 export default function WhyHireMe() {
   return (
-    <section id="why-hire-me" className="relative py-24 bg-[#030712] border-t border-gray-900/60 overflow-hidden">
+    <section id="why-hire-me" className="relative py-24 border-t border-gray-900/60 overflow-hidden">
       {/* Background blobs */}
       <div className="absolute top-1/3 left-1/3 w-[500px] h-[500px] bg-blue-600/5 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-1/3 right-1/3 w-[450px] h-[450px] bg-cyan-600/5 rounded-full blur-[120px] pointer-events-none" />

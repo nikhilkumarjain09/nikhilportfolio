@@ -6,14 +6,14 @@ export default function Footer() {
   }
 
   return (
-    <footer className="relative bg-[#030712] border-t border-gray-900/60 py-12 overflow-hidden">
+    <footer className="relative border-t border-gray-900/60 py-12 overflow-hidden">
       <div className="container mx-auto px-6 relative z-10">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6 pb-8 border-b border-white/5">
           {/* Logo Brand */}
           <div className="text-left">
             <h4 className="text-lg font-bold font-display text-white tracking-wider">NIKHIL KUMAR JAIN</h4>
             <p className="text-xs font-mono text-slate-500 mt-1 uppercase tracking-widest">
-              Senior Software Engineer // Full Stack & AI
+              Full Stack Engineer // MERN · SaaS · AI
             </p>
           </div>
 

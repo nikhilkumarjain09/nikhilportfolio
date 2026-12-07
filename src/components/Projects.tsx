@@ -1,226 +1,231 @@
-import { useState, useRef } from 'react'
-import { motion } from 'framer-motion'
-import { ExternalLink, Github, Folder, Sparkles } from 'lucide-react'
+import { lazy, Suspense, useRef, useState } from 'react'
+import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion'
+import { ArrowUpRight, Github, Radio } from 'lucide-react'
+import { PROJECTS, PROFILE, type ProjectItem } from '../data/profile'
+import SectionHeading from './SectionHeading'
 
-interface ProjectItem {
-  id: string
-  title: string
-  desc: string
-  tech: string[]
-  github?: string
-  demo?: string
-  isFeatured?: boolean
+const ProjectStage = lazy(() => import('./three/ProjectStage'))
+
+const KIND_STYLE: Record<ProjectItem['kind'], string> = {
+  'Live Product': 'text-emerald-300 border-emerald-400/30 bg-emerald-400/5',
+  'Production SaaS': 'text-violet-300 border-violet-400/30 bg-violet-400/5',
+  Engineering: 'text-sky-300 border-sky-400/30 bg-sky-400/5',
 }
 
-const PROJECTS: ProjectItem[] = [
-  {
-    id: "pyngyn",
-    title: "Pyngyn",
-    desc: "An AI-powered project management platform that automates team workflows, task scheduling, intelligent delegation, and collaboration dashboards.",
-    tech: ["React.js", "TypeScript", "Node.js", "Firebase", "AWS", "Generative AI"],
-    github: "https://github.com",
-    demo: "https://pyngyn.com",
-    isFeatured: true
-  },
-  {
-    id: "signey",
-    title: "SIGNey Accessibility Tool",
-    desc: "An Indian Sign Language translation tool featuring text-to-sign, voice-to-sign, and real-time image translation pipelines for improved hearing communication.",
-    tech: ["React.js", "TypeScript", "Python", "OpenCV", "Flask", "AWS"],
-    github: "https://github.com",
-    demo: "https://signey.com",
-    isFeatured: true
-  },
-  {
-    id: "dslis",
-    title: "DSLIS Railway Accessibility",
-    desc: "A public railway accessibility hub enabling real-time sign language interpretation on digital boards for hearing-impaired passengers on railway transits.",
-    tech: ["React.js", "Redux", "Node.js", "WebSockets", "Firebase"],
-    github: "https://github.com",
-    demo: "https://dslis-railway.gov",
-    isFeatured: false
-  },
-  {
-    id: "history-timeline",
-    title: "Historical Timeline Canvas",
-    desc: "An interactive, scroll-mapped visual timeline displaying historical events and media records across world histories with fluid transitions.",
-    tech: ["React.js", "TypeScript", "Framer Motion", "Tailwind CSS"],
-    github: "https://github.com",
-    demo: "https://timeline-world.com",
-    isFeatured: false
-  },
-  {
-    id: "school-api",
-    title: "School Management API",
-    desc: "A secure, RESTful backend core featuring JSON Web Tokens authentication, role-based access control, query filters, and MongoDB document structure.",
-    tech: ["Node.js", "Express.js", "MongoDB", "JWT", "TypeScript"],
-    github: "https://github.com",
-    demo: "https://api-school-dashboard.com",
-    isFeatured: false
+function ProjectCard({ project, index, tilt = true }: { project: ProjectItem; index: number; tilt?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const mx = useMotionValue(0.5)
+  const my = useMotionValue(0.5)
+  const rotateX = useSpring(useTransform(my, [0, 1], [6, -6]), { stiffness: 200, damping: 20 })
+  const rotateY = useSpring(useTransform(mx, [0, 1], [-6, 6]), { stiffness: 200, damping: 20 })
+  const glowBg = useTransform([mx, my], ([x, y]: number[]) => `radial-gradient(280px circle at ${x * 100}% ${y * 100}%, rgba(34,211,238,0.12), transparent 70%)`)
+
+  const onMove = (e: React.MouseEvent) => {
+    if (!tilt) return
+    const r = ref.current?.getBoundingClientRect()
+    if (!r) return
+    mx.set((e.clientX - r.left) / r.width)
+    my.set((e.clientY - r.top) / r.height)
   }
-]
-
-function ProjectCard({ project }: { project: ProjectItem }) {
-  const cardRef = useRef<HTMLDivElement>(null)
-  const [rotateX, setRotateX] = useState(0)
-  const [rotateY, setRotateY] = useState(0)
-  const [spotlight, setSpotlight] = useState({ x: 0, y: 0 })
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!cardRef.current) return
-    const rect = cardRef.current.getBoundingClientRect()
-    
-    // Calculate cursor positions relative to card
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-    setSpotlight({ x, y })
-
-    // Center offsets
-    const centerX = rect.width / 2
-    const centerY = rect.height / 2
-
-    // Rotate multiplier (max 10 degrees tilt)
-    const rotateYVal = ((x - centerX) / centerX) * 8
-    const rotateXVal = -((y - centerY) / centerY) * 8
-
-    setRotateX(rotateXVal)
-    setRotateY(rotateYVal)
-  }
-
-  const handleMouseLeave = () => {
-    setRotateX(0)
-    setRotateY(0)
+  const onLeave = () => {
+    mx.set(0.5)
+    my.set(0.5)
   }
 
   return (
     <motion.div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{
-        transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
-        transition: 'transform 0.15s ease-out',
-      }}
-      className={`relative rounded-xl border border-white/5 bg-gray-900/30 overflow-hidden flex flex-col justify-between group glass-card p-6 md:p-8 cursor-pointer ${
-        project.isFeatured ? "col-span-1 lg:col-span-2 border-blue-500/10" : ""
-      }`}
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      style={tilt ? { rotateX, rotateY, transformPerspective: 1000 } : undefined}
+      className="group relative rounded-2xl p-[1px] h-full"
     >
-      {/* Spotlight Gradient Overlay */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{
-          background: `radial-gradient(180px circle at ${spotlight.x}px ${spotlight.y}px, rgba(6, 182, 212, 0.15), transparent 75%)`
-        }}
-      />
+      <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${project.accent} opacity-50`} />
+      <div className="relative rounded-2xl bg-[#060b18] p-6 md:p-8 overflow-hidden h-full flex flex-col">
+        <motion.div className="absolute inset-0 pointer-events-none" style={{ background: glowBg }} />
 
-      <div>
-        {/* Top bar icons */}
-        <div className="flex justify-between items-center mb-6">
-          <div className="p-2.5 rounded-lg border border-white/5 bg-white/5 text-cyan-400 group-hover:text-blue-500 transition-colors">
-            <Folder size={18} />
+        <div className="relative flex items-start justify-between gap-4 mb-5">
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-xs font-mono text-slate-500">{String(index + 1).padStart(2, '0')} / {String(PROJECTS.length).padStart(2, '0')}</span>
+              <span className={`inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${KIND_STYLE[project.kind]}`}>
+                {project.kind === 'Live Product' && <Radio size={10} className="animate-pulse" />}
+                {project.kind}
+              </span>
+            </div>
+            <h3 className="text-2xl md:text-3xl font-display font-black text-white leading-tight">{project.title}</h3>
+            <p className={`text-sm md:text-base font-semibold bg-gradient-to-r ${project.accent} bg-clip-text text-transparent mt-1`}>{project.tagline}</p>
           </div>
-          
-          {/* External Links */}
-          <div className="flex items-center gap-3 text-slate-500 group-hover:text-slate-300 transition-colors">
+          <div className="flex items-center gap-1 shrink-0">
             {project.github && (
-              <a 
-                href={project.github} 
-                target="_blank" 
-                rel="noreferrer" 
-                className="hover:text-cyan-400 transition-colors p-1"
-                aria-label={`${project.title} GitHub repository`}
-              >
-                <Github size={16} />
+              <a href={project.github} target="_blank" rel="noreferrer" aria-label={`${project.title} on GitHub`} className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors">
+                <Github size={18} />
               </a>
             )}
             {project.demo && (
-              <a 
-                href={project.demo} 
-                target="_blank" 
-                rel="noreferrer" 
-                className="hover:text-cyan-400 transition-colors p-1"
-                aria-label={`${project.title} live demo`}
-              >
-                <ExternalLink size={16} />
+              <a href={project.demo} target="_blank" rel="noreferrer" aria-label={`${project.title} live`} className="p-2 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-white/5 transition-colors">
+                <ArrowUpRight size={20} />
               </a>
             )}
           </div>
         </div>
 
-        {/* Highlight badge for featured items */}
-        {project.isFeatured && (
-          <div className="inline-flex items-center gap-1 mb-3 px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/20 text-[10px] font-mono text-cyan-400 font-bold uppercase tracking-wider">
-            <Sparkles size={10} />
-            <span>Featured Product</span>
+        <p className="relative text-sm md:text-base text-slate-400 leading-relaxed mb-6">{project.desc}</p>
+
+        {project.metrics && (
+          <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-2 mb-6">
+            {project.metrics.map((m) => (
+              <span key={m} className="text-xs font-semibold px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-slate-200">
+                {m}
+              </span>
+            ))}
           </div>
         )}
 
-        {/* Title */}
-        <h3 className="text-xl font-bold font-display text-white mb-3 group-hover:text-cyan-400 transition-colors duration-300">
-          {project.title}
-        </h3>
+        <div className="relative flex flex-wrap gap-1.5 mt-auto">
+          {project.tech.map((t) => (
+            <span key={t} className="text-[11px] font-mono px-2 py-0.5 rounded bg-gray-950 border border-white/5 text-slate-400">
+              {t}
+            </span>
+          ))}
+        </div>
 
-        {/* Description */}
-        <p className="text-sm text-slate-400 leading-relaxed mb-6">
-          {project.desc}
-        </p>
-      </div>
-
-      {/* Tech Tags */}
-      <div className="flex flex-wrap gap-1.5 mt-auto">
-        {project.tech.map((t, idx) => (
-          <span key={idx} className="text-[10px] font-mono px-2 py-0.5 rounded bg-gray-950 border border-white/5 text-slate-500 group-hover:text-slate-300 transition-colors">
-            {t}
-          </span>
-        ))}
+        {project.demo && (
+          <a href={project.demo} target="_blank" rel="noreferrer" className="relative mt-6 inline-flex items-center gap-1.5 self-start text-sm font-bold text-cyan-300 hover:text-white transition-colors">
+            Visit live <ArrowUpRight size={15} />
+          </a>
+        )}
       </div>
     </motion.div>
   )
 }
 
+/** Desktop: section pins while scrolling; cards swap in place as a stacked deck and the 3D graphic changes. */
+function PinnedShowcase() {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] })
+  const bar = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
+
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const i = Math.min(PROJECTS.length - 1, Math.max(0, Math.floor(v * PROJECTS.length)))
+    setActive((prev) => (prev === i ? prev : i))
+  })
+
+  const jumpTo = (i: number) => {
+    const el = trackRef.current
+    if (!el) return
+    const top = el.getBoundingClientRect().top + window.scrollY
+    const span = el.offsetHeight - window.innerHeight
+    window.scrollTo({ top: top + span * ((i + 0.5) / PROJECTS.length), behavior: 'smooth' })
+  }
+
+  const current = PROJECTS[active]
+
+  return (
+    <div ref={trackRef} style={{ height: `${PROJECTS.length * 80 + 20}vh` }} className="relative hidden lg:block">
+      <div className="sticky top-0 h-screen flex items-center">
+        <div className="container mx-auto px-6 pt-16">
+          <div className="grid grid-cols-12 gap-10 max-w-7xl mx-auto items-center">
+            {/* 3D stage */}
+            <div className="col-span-5 relative h-[min(68vh,620px)] rounded-3xl border border-white/5 bg-gradient-to-b from-white/[0.03] to-transparent overflow-hidden">
+              <div className="absolute inset-0 bg-grid-dots opacity-40" />
+              <Suspense fallback={null}>
+                <ProjectStage project={current} />
+              </Suspense>
+              <div className="absolute top-5 left-6 right-6 flex justify-between text-[10px] font-mono tracking-widest text-slate-500 uppercase pointer-events-none">
+                <span>{current.kind}</span>
+                <span>{current.tech[0]}</span>
+              </div>
+              <div className="absolute bottom-5 left-6 right-6 pointer-events-none">
+                <AnimatePresence mode="wait">
+                  <motion.p
+                    key={current.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.25 }}
+                    className="text-[11px] font-mono text-slate-400"
+                  >
+                    {current.metrics?.join('  ·  ')}
+                  </motion.p>
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Card deck */}
+            <div className="col-span-7">
+              <div className="relative h-[min(68vh,620px)]" style={{ perspective: 1400 }}>
+                {PROJECTS.map((p, i) => {
+                  const offset = i - active
+                  const state =
+                    offset === 0
+                      ? { y: '0%', scale: 1, opacity: 1, rotateX: 0, filter: 'brightness(1)' }
+                      : offset < 0
+                        ? { y: `${-3 * Math.min(-offset, 3)}%`, scale: 1 - 0.05 * Math.min(-offset, 3), opacity: offset < -1 ? 0 : 0.18, rotateX: 8, filter: 'brightness(0.55)' }
+                        : { y: '110%', scale: 0.96, opacity: 0, rotateX: -12, filter: 'brightness(1)' }
+                  return (
+                    <motion.div
+                      key={p.id}
+                      className="absolute inset-0"
+                      style={{ zIndex: 10 + i, transformOrigin: 'top center', pointerEvents: offset === 0 ? 'auto' : 'none' }}
+                      initial={false}
+                      animate={state}
+                      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <ProjectCard project={p} index={i} />
+                    </motion.div>
+                  )
+                })}
+              </div>
+
+              {/* Progress + nav */}
+              <div className="mt-6 flex items-center gap-4">
+                <div className="flex gap-2">
+                  {PROJECTS.map((p, i) => (
+                    <button
+                      key={p.id}
+                      onClick={() => jumpTo(i)}
+                      aria-label={`Show ${p.title}`}
+                      className={`h-1.5 rounded-full transition-all duration-500 ${i === active ? 'w-10 bg-cyan-400' : 'w-4 bg-white/15 hover:bg-white/30'}`}
+                    />
+                  ))}
+                </div>
+                <div className="flex-1 h-px bg-white/5 relative overflow-hidden">
+                  <motion.div style={{ scaleX: bar }} className="absolute inset-0 origin-left bg-gradient-to-r from-cyan-400 to-violet-500" />
+                </div>
+                <span className="text-[11px] font-mono text-slate-500">SCROLL</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Projects() {
   return (
-    <section id="projects" className="relative py-24 bg-[#030712] border-t border-gray-900/60 overflow-hidden">
-      {/* Background radial overlays */}
-      <div className="absolute top-1/4 right-0 w-96 h-96 bg-blue-600/5 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-1/4 left-0 w-96 h-96 bg-cyan-600/5 rounded-full blur-[100px] pointer-events-none" />
-
+    <section id="projects" className="relative pt-28 border-t border-gray-900/60">
       <div className="container mx-auto px-6 relative z-10">
-        {/* Section Title */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-3xl md:text-5xl font-display font-black text-white tracking-tight"
-          >
-            CREATIVE PORTFOLIO
-          </motion.h2>
-          <motion.div 
-            initial={{ width: 0 }}
-            whileInView={{ width: 64 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="h-1 bg-gradient-to-r from-blue-600 to-cyan-400 mx-auto rounded-full"
-          />
-          <motion.p 
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="text-slate-400 text-lg"
-          >
-            A collection of production platforms, user accessibility apps, and backend APIs.
-          </motion.p>
-        </div>
+        <SectionHeading eyebrow="Selected work" title="REAL PRODUCTS, REAL USERS" subtitle="SaaS products I built and shipped to customers, plus the engineering work behind them." />
+      </div>
 
-        {/* Projects Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {PROJECTS.map((proj) => (
-            <ProjectCard key={proj.id} project={proj} />
-          ))}
-        </div>
+      <PinnedShowcase />
+
+      {/* Mobile / tablet: simple stacked list */}
+      <div className="lg:hidden container mx-auto px-6 grid grid-cols-1 gap-6 pb-10">
+        {PROJECTS.map((p, i) => (
+          <motion.div key={p.id} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.6 }}>
+            <ProjectCard project={p} index={i} tilt={false} />
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="text-center pb-20 pt-6">
+        <a href={PROFILE.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-mono text-slate-400 hover:text-cyan-400 transition-colors">
+          <Github size={15} /> More on GitHub <ArrowUpRight size={14} />
+        </a>
       </div>
     </section>
   )

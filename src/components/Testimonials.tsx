@@ -42,7 +42,7 @@ export default function Testimonials() {
   }
 
   return (
-    <section id="testimonials" className="relative py-24 bg-[#030712] border-t border-gray-900/60 overflow-hidden">
+    <section id="testimonials" className="relative py-24 border-t border-gray-900/60 overflow-hidden">
       <div className="absolute inset-0 bg-grid-pattern opacity-10 pointer-events-none" />
 
       <div className="container mx-auto px-6 relative z-10">

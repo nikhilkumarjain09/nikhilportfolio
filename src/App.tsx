@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion'
 import { Menu, X, ArrowUpRight } from 'lucide-react'
@@ -6,7 +6,6 @@ import Lenis from 'lenis'
 
 // Components
 import LoadingScreen from './components/LoadingScreen'
-import ThreeBackground from './components/ThreeBackground'
 import CustomCursor from './components/CustomCursor'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -14,11 +13,14 @@ import Skills from './components/Skills'
 import Experience from './components/Experience'
 import Projects from './components/Projects'
 import Achievements from './components/Achievements'
+import GitHubActivity from './components/GitHubActivity'
 import WhyHireMe from './components/WhyHireMe'
 // import Testimonials from './components/Testimonials'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import Spotlight from './components/Spotlight'
+
+const ThreeBackground = lazy(() => import('./components/ThreeBackground'))
 
 const queryClient = new QueryClient()
 
@@ -38,21 +40,22 @@ export default function App() {
   // Initialize Lenis Smooth Scroll
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.14,
+      wheelMultiplier: 1.1,
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
     })
 
+    let id = 0
     function raf(time: number) {
       lenis.raf(time)
-      requestAnimationFrame(raf)
+      id = requestAnimationFrame(raf)
     }
-
-    requestAnimationFrame(raf)
+    id = requestAnimationFrame(raf)
 
     return () => {
+      cancelAnimationFrame(id)
       lenis.destroy()
     }
   }, [])
@@ -61,14 +64,8 @@ export default function App() {
 
   // Track scroll depth for navbar glassmorphism trigger
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setScrolled(true)
-      } else {
-        setScrolled(false)
-      }
-    }
-    window.addEventListener('scroll', handleScroll)
+    const handleScroll = () => setScrolled(window.scrollY > 50)
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
@@ -85,7 +82,7 @@ export default function App() {
     { name: 'Skills', href: '#skills' },
     { name: 'Experience', href: '#experience' },
     { name: 'Projects', href: '#projects' },
-    { name: 'Why Hire Me', href: '#why-hire-me' },
+    { name: 'GitHub', href: '#github' },
     { name: 'Contact', href: '#contact' },
   ]
 
@@ -112,7 +109,9 @@ export default function App() {
             <Spotlight />
 
             {/* Subtly Animated 3D Backdrop */}
-            <ThreeBackground />
+            <Suspense fallback={null}>
+              <ThreeBackground />
+            </Suspense>
 
             {/* Custom Cursor with magnet effect */}
             <CustomCursor />
@@ -204,8 +203,9 @@ export default function App() {
               <About />
               <Skills />
               <Experience />
-              <Projects />
               <Achievements />
+              <Projects />
+              <GitHubActivity />
               <WhyHireMe />
               {/* <Testimonials /> */}
               <Contact />

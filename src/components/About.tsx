@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Briefcase, Cpu, Layers, Cloud, Sparkles, Terminal, Award } from 'lucide-react'
+import { MILESTONES } from '../data/profile'
+import SectionHeading from './SectionHeading'
 
 interface CoreStrength {
   icon: any
@@ -31,7 +33,7 @@ const STRENGTHS: CoreStrength[] = [
   {
     icon: Briefcase,
     title: "SaaS Development",
-    desc: "Developing complex multi-tenant platforms with user RBAC, stripe billing systems, and responsive design systems.",
+    desc: "Developing complex multi-tenant platforms with user RBAC, billing and payment integrations, and responsive design systems.",
     color: "from-purple-500 to-pink-500"
   },
   {
@@ -48,42 +50,9 @@ const STRENGTHS: CoreStrength[] = [
   }
 ]
 
-interface TimelineMilestone {
-  year: string
-  title: string
-  subtitle: string
-  desc: string
-}
-
-const MILESTONES: TimelineMilestone[] = [
-  {
-    year: "2020",
-    title: "Career Kickstart",
-    subtitle: "Full Stack Exploration",
-    desc: "Dived deep into React, Node.js, and SQL/NoSQL architectures. Built several personal SaaS MVPs and client products."
-  },
-  {
-    year: "2022",
-    title: "Sonant Technologies",
-    subtitle: "Software Developer",
-    desc: "Led accessibility development. Created SIGNey (Indian Sign Language platform) and Unity-to-Web real-time streaming tools."
-  },
-  {
-    year: "2023",
-    title: "SaaS & AI Scaling",
-    subtitle: "Generative AI Systems",
-    desc: "Pioneered integrations with OpenAI/Anthropic APIs. Optimized REST/GraphQL API systems, increasing efficiency across databases."
-  },
-  {
-    year: "2024 - Present",
-    title: "Vimovi Global Tech",
-    subtitle: "Senior Software Engineer",
-    desc: "Engineered Pyngyn, an AI-powered project management platform. Boosted API speeds by 25% and slashed frontend load times by 30%."
-  }
-]
 
 export default function About() {
-  const [activeMilestone, setActiveMilestone] = useState(3) // Default to latest
+  const [activeMilestone, setActiveMilestone] = useState(MILESTONES.length - 1) // Default to latest
   const bioParallaxRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -102,40 +71,13 @@ export default function About() {
   }, [])
 
   return (
-    <section id="about" className="relative py-24 bg-[#030712] border-t border-gray-900/60 overflow-hidden">
+    <section id="about" className="relative py-24 border-t border-gray-900/60 overflow-hidden">
       {/* Background decoration */}
       <div className="absolute top-0 right-10 w-96 h-96 bg-cyan-600/5 rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute bottom-0 left-10 w-96 h-96 bg-blue-600/5 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="container mx-auto px-6 relative z-10">
-        {/* Section Title */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-3xl md:text-5xl font-display font-black text-white tracking-tight"
-          >
-            ABOUT ME
-          </motion.h2>
-          <motion.div 
-            initial={{ width: 0 }}
-            whileInView={{ width: 64 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="h-1 bg-gradient-to-r from-blue-600 to-cyan-400 mx-auto rounded-full"
-          />
-          <motion.p 
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="text-slate-400 text-lg"
-          >
-            I am a senior product-focused engineer who bridges the gap between complex system design and user-centric features.
-          </motion.p>
-        </div>
+        <SectionHeading eyebrow="Who I am" title="ABOUT ME" subtitle="A product-focused full stack engineer who turns complex requirements into shipped software." />
 
         {/* Profile Bio & Full Body Image block */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-24 text-left">
@@ -162,28 +104,28 @@ export default function About() {
           {/* Right Column: Bio & technical specs */}
           <div className="lg:col-span-7 space-y-6">
             <h3 className="text-2xl md:text-3xl font-bold font-display text-white">
-              Engineering high-performance SaaS platforms & AI agent workflows
+              Building SaaS platforms end to end, from API design to production deploys
             </h3>
             <p className="text-slate-300 text-sm md:text-base leading-relaxed">
-              I am a Senior Software Engineer specializing in Full Stack Development, AI-Powered Applications, and Cloud Architecture. With 4+ years of professional experience, I focus on building products that bridge complex backend logic with beautiful, responsive frontend interfaces.
+              I'm a MERN Stack Developer and Full Stack Engineer with 4+ years of experience building scalable web applications and SaaS platforms with MongoDB, Express.js, React.js and Node.js, plus Next.js, TypeScript and PostgreSQL.
             </p>
             <p className="text-slate-400 text-sm leading-relaxed">
-              From developing accessibility translation platforms like SIGNey for public railways to implementing automated project management frameworks with Generative AI pipelines (Pyngyn), I enjoy structuring clean codebases, optimizing database schemas, and automating cloud-native deployments.
+              I built Pyngyn, an AI-powered project management SaaS, from scratch to production, and now lead Pyngyn ClientSpace as Technical Project Manager while still coding hands-on. I'm strong in REST API design, JWT/OAuth 2.0 and RBAC, real-time systems with WebSockets and Socket.IO, third-party integrations, and CI/CD on AWS, Azure and GCP.
             </p>
             
             {/* Quick specs grid */}
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/5">
               <div>
                 <p className="text-xs font-mono text-slate-500 uppercase tracking-widest">Current Role</p>
-                <p className="text-sm font-semibold text-cyan-400 mt-1">Senior Software Engineer</p>
+                <p className="text-sm font-semibold text-cyan-400 mt-1">Technical PM & Full Stack Developer</p>
               </div>
               <div>
                 <p className="text-xs font-mono text-slate-500 uppercase tracking-widest">Specialization</p>
-                <p className="text-sm font-semibold text-cyan-400 mt-1">Full Stack & Generative AI</p>
+                <p className="text-sm font-semibold text-cyan-400 mt-1">MERN · Next.js · SaaS · GenAI</p>
               </div>
               <div>
                 <p className="text-xs font-mono text-slate-500 uppercase tracking-widest">Base Tech Stack</p>
-                <p className="text-sm font-semibold text-white mt-1">React, Node, TS, AWS, Docker</p>
+                <p className="text-sm font-semibold text-white mt-1">React, Node, TS, PostgreSQL, AWS</p>
               </div>
               <div>
                 <p className="text-xs font-mono text-slate-500 uppercase tracking-widest">Target Location</p>

@@ -33,14 +33,14 @@
     scroll-behavior: auto; /* Required for Lenis smooth scroll */
     background-color: var(--color-bg-dark);
     color: var(--color-white-text);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   
   body {
     background-color: var(--color-bg-dark);
     color: var(--color-white-text);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -70,8 +70,7 @@
 /* Custom Utilities for Glassmorphism and Spotlights */
 @layer utilities {
   .glass-card {
-    background: rgba(17, 24, 39, 0.7);
-    backdrop-filter: blur(12px);
+    background: rgba(13, 19, 33, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.05);
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   }

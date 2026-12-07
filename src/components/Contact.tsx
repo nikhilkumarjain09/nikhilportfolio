@@ -59,35 +59,34 @@ export default function Contact() {
     setSubmitStatus('idle')
 
     try {
-      // By default, since we are in local development and the user's specific EmailJS keys
-      // are not loaded yet, we'll try to execute EmailJS if keys are defined in process.env,
-      // otherwise we will mock a successful API send after 1.5 seconds.
-      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID
-      const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
-      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-      // alert(serviceId);
-      if (serviceId && templateId && publicKey) {
+      const serviceId = (import.meta.env.VITE_EMAILJS_SERVICE_ID ?? '').trim()
+      const templateId = (import.meta.env.VITE_EMAILJS_TEMPLATE_ID ?? '').trim()
+      const publicKey = (import.meta.env.VITE_EMAILJS_PUBLIC_KEY ?? '').trim()
+      const configured =
+        serviceId.startsWith('service_') && templateId.startsWith('template_') && publicKey.length > 8 && !/\s/.test(publicKey)
+
+      if (configured) {
         await emailjs.send(
           serviceId,
           templateId,
           {
             from_name: formData.name,
             from_email: formData.email,
-            subject: formData.subject,
+            reply_to: formData.email,
+            subject: formData.subject || 'Portfolio enquiry',
             message: formData.message,
-            to_name: "Nikhil Kumar Jain",
-            to_email: "nikhil.wevois@gmail.com",
-            date: new Date().toLocaleString("en-IN", {
-              dateStyle: "medium",
-              timeStyle: "short",
-            })
+            to_name: 'Nikhil Kumar Jain',
+            to_email: 'nikhil.wevois@gmail.com',
+            date: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
           },
-          publicKey
+          { publicKey }
         )
       } else {
-        // Mock API latency
-        await new Promise(resolve => setTimeout(resolve, 1500))
-        console.log("Form submitted (Mock sent to nikhil.wevois@gmail.com):", formData)
+        // EmailJS keys missing: fall back to the visitor's mail app so the message still gets through
+        const body = `${formData.message}
+
+— ${formData.name} (${formData.email})`
+        window.location.href = `mailto:nikhil.wevois@gmail.com?subject=${encodeURIComponent(formData.subject || 'Portfolio enquiry')}&body=${encodeURIComponent(body)}`
       }
 
       setSubmitStatus('success')
@@ -133,7 +132,7 @@ export default function Contact() {
   ]
 
   return (
-    <section id="contact" className="relative py-24 bg-[#030712] border-t border-gray-900/60 overflow-hidden bg-grid-pattern">
+    <section id="contact" className="relative py-24 border-t border-gray-900/60 overflow-hidden bg-grid-pattern">
       {/* Glow Effects */}
       <div className="absolute top-1/4 right-1/4 w-[400px] h-[400px] bg-blue-600/5 rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[400px] bg-cyan-600/5 rounded-full blur-[100px] pointer-events-none" />

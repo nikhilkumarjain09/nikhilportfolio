@@ -14,14 +14,14 @@ export default function Spotlight() {
         }
       })
     }
-    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
     return () => window.removeEventListener('mousemove', handleMouseMove)
   }, [])
 
   return (
     <div
       ref={ref}
-      className="fixed w-[600px] h-[600px] -left-[300px] -top-[300px] rounded-full pointer-events-none z-0 bg-[radial-gradient(circle,rgba(37,99,235,0.08)_0%,transparent_70%)] transition-transform duration-300 ease-out"
+      className="fixed w-[600px] h-[600px] -left-[300px] -top-[300px] rounded-full pointer-events-none z-0 bg-[radial-gradient(circle,rgba(37,99,235,0.08)_0%,transparent_70%)]"
       style={{
         transform: 'translate3d(-1000px, -1000px, 0)',
         willChange: 'transform'

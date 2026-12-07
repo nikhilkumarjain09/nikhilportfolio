@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { motion, useMotionValue, useTransform, animate, useInView } from 'framer-motion'
-import { Award, Briefcase, Code2, Users } from 'lucide-react'
+import { Gauge as Award, Briefcase, Code2, Users } from 'lucide-react'
 
 interface StatItem {
   icon: any
@@ -20,9 +20,9 @@ const STATS: StatItem[] = [
   },
   {
     icon: Award,
-    value: 20,
-    suffix: "+",
-    label: "Projects Delivered",
+    value: 25,
+    suffix: "%",
+    label: "Faster API Responses",
     color: "text-cyan-500 bg-cyan-500/5 border-cyan-500/10"
   },
   {
@@ -87,7 +87,7 @@ function StatCounter({ stat }: { stat: StatItem }) {
 
 export default function Achievements() {
   return (
-    <section id="achievements" className="relative py-20 bg-[#030712] border-t border-gray-900/60 overflow-hidden">
+    <section id="achievements" className="relative py-20 border-t border-gray-900/60 overflow-hidden">
       <div className="absolute inset-0 bg-grid-dots opacity-20 pointer-events-none" />
       <div className="container mx-auto px-6 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
