@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Mail, Linkedin, Github, FileText, Send, CheckCircle2, AlertCircle } from 'lucide-react'
-import emailjs from '@emailjs/browser'
 
 interface FormState {
   name: string
@@ -27,6 +26,8 @@ export default function Contact() {
   const [errors, setErrors] = useState<FormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [honeypot, setHoneypot] = useState('')
 
   const validate = (): boolean => {
     const tempErrors: FormErrors = {}
@@ -59,40 +60,19 @@ export default function Contact() {
     setSubmitStatus('idle')
 
     try {
-      const serviceId = (import.meta.env.VITE_EMAILJS_SERVICE_ID ?? '').trim()
-      const templateId = (import.meta.env.VITE_EMAILJS_TEMPLATE_ID ?? '').trim()
-      const publicKey = (import.meta.env.VITE_EMAILJS_PUBLIC_KEY ?? '').trim()
-      const configured =
-        serviceId.startsWith('service_') && templateId.startsWith('template_') && publicKey.length > 8 && !/\s/.test(publicKey)
-
-      if (configured) {
-        await emailjs.send(
-          serviceId,
-          templateId,
-          {
-            from_name: formData.name,
-            from_email: formData.email,
-            reply_to: formData.email,
-            subject: formData.subject || 'Portfolio enquiry',
-            message: formData.message,
-            to_name: 'Nikhil Kumar Jain',
-            to_email: 'nikhil.wevois@gmail.com',
-            date: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
-          },
-          { publicKey }
-        )
-      } else {
-        // EmailJS keys missing: fall back to the visitor's mail app so the message still gets through
-        const body = `${formData.message}
-
-— ${formData.name} (${formData.email})`
-        window.location.href = `mailto:nikhil.wevois@gmail.com?subject=${encodeURIComponent(formData.subject || 'Portfolio enquiry')}&body=${encodeURIComponent(body)}`
-      }
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formData, website: honeypot }),
+      })
+      const data = await res.json().catch(() => ({ ok: false }))
+      if (!res.ok || !data.ok) throw new Error(data.error || `Request failed (${res.status})`)
 
       setSubmitStatus('success')
       setFormData({ name: '', email: '', subject: '', message: '' })
     } catch (err) {
-      console.error("EmailJS Error:", err)
+      console.error('Contact form error:', err)
+      setErrorMessage(err instanceof Error ? err.message : 'Could not send the message.')
       setSubmitStatus('error')
     } finally {
       setIsSubmitting(false)
@@ -247,6 +227,17 @@ export default function Contact() {
                     onSubmit={handleSubmit}
                     className="space-y-6"
                   >
+                    {/* Honeypot field for bots; hidden from people and screen readers */}
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                      className="absolute -left-[9999px] w-px h-px opacity-0"
+                    />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {/* Name field */}
                       <div className="space-y-2">
@@ -342,7 +333,7 @@ export default function Contact() {
                     {submitStatus === 'error' && (
                       <div className="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center gap-3 text-sm">
                         <AlertCircle size={18} className="shrink-0" />
-                        <span>Failed to send. Please check your network connection or contact me directly via email.</span>
+                        <span>{errorMessage || 'Failed to send.'} You can also email me directly at{' '}<a href="mailto:nikhil.wevois@gmail.com" className="underline">nikhil.wevois@gmail.com</a>.</span>
                       </div>
                     )}
                   </motion.form>

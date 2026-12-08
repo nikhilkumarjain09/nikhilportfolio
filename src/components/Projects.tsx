@@ -158,22 +158,23 @@ function PinnedShowcase() {
               <div className="relative h-[min(68vh,620px)]" style={{ perspective: 1400 }}>
                 {PROJECTS.map((p, i) => {
                   const offset = i - active
+                  if (Math.abs(offset) > 1) return null
                   const state =
                     offset === 0
-                      ? { y: '0%', scale: 1, opacity: 1, rotateX: 0, filter: 'brightness(1)' }
+                      ? { y: '0%', scale: 1, opacity: 1, rotateX: 0 }
                       : offset < 0
-                        ? { y: `${-3 * Math.min(-offset, 3)}%`, scale: 1 - 0.05 * Math.min(-offset, 3), opacity: offset < -1 ? 0 : 0.18, rotateX: 8, filter: 'brightness(0.55)' }
-                        : { y: '110%', scale: 0.96, opacity: 0, rotateX: -12, filter: 'brightness(1)' }
+                        ? { y: `${-3 * Math.min(-offset, 3)}%`, scale: 1 - 0.05 * Math.min(-offset, 3), opacity: offset < -1 ? 0 : 0.18, rotateX: 8 }
+                        : { y: '110%', scale: 0.96, opacity: 0, rotateX: -12 }
                   return (
                     <motion.div
                       key={p.id}
                       className="absolute inset-0"
                       style={{ zIndex: 10 + i, transformOrigin: 'top center', pointerEvents: offset === 0 ? 'auto' : 'none' }}
-                      initial={false}
+                      initial={offset > 0 ? { y: '110%', opacity: 0, scale: 0.96, rotateX: -12 } : false}
                       animate={state}
                       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                     >
-                      <ProjectCard project={p} index={i} />
+                      <ProjectCard project={p} index={i} tilt={offset === 0} />
                     </motion.div>
                   )
                 })}

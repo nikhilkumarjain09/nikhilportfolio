@@ -62,6 +62,10 @@ export default function App() {
 
 
 
+  useEffect(() => {
+    document.documentElement.style.overflow = loading ? 'hidden' : ''
+  }, [loading])
+
   // Track scroll depth for navbar glassmorphism trigger
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50)
@@ -94,15 +98,12 @@ export default function App() {
         style={{ scaleX }}
       />
 
-      <AnimatePresence mode="wait">
-        {loading ? (
-          <LoadingScreen key="loader" onComplete={() => setLoading(false)} />
-        ) : (
-          <motion.div 
-            key="content"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
+      {/* Loader sits on top while the page (and its WebGL shaders) warm up underneath */}
+      <AnimatePresence>
+        {loading && <LoadingScreen key="loader" onComplete={() => setLoading(false)} />}
+      </AnimatePresence>
+
+          <div
             className="relative min-h-screen bg-bg-dark text-white-text selection:bg-blue-600/30 selection:text-white"
           >
             {/* Global Spotlight Mouse Overlay */}
@@ -199,7 +200,7 @@ export default function App() {
 
             {/* Main Application Sections */}
             <main className="relative z-10">
-              <Hero />
+              <Hero ready={!loading} />
               <About />
               <Skills />
               <Experience />
@@ -213,9 +214,7 @@ export default function App() {
 
             {/* Footer */}
             <Footer />
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
     </QueryClientProvider>
   )
 }

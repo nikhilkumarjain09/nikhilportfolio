@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useEffect } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import { usePrefersReducedMotion } from './three/useInViewport'
@@ -98,6 +99,24 @@ function WaveField() {
   )
 }
 
+/** Renders the backdrop at ~30fps: it is slow-moving, so this halves its GPU cost. */
+function HalfRate({ enabled }: { enabled: boolean }) {
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    if (!enabled) return
+    let id = 0
+    let odd = false
+    const loop = () => {
+      odd = !odd
+      if (odd && !document.hidden) invalidate()
+      id = requestAnimationFrame(loop)
+    }
+    id = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(id)
+  }, [enabled, invalidate])
+  return null
+}
+
 function DriftingStars() {
   const ref = useRef<THREE.Group>(null)
   useFrame((_, delta) => {
@@ -117,9 +136,10 @@ export default function ThreeBackground() {
       <Canvas
         dpr={1}
         camera={{ position: [0, 0, 12], fov: 60 }}
-        frameloop={reduced ? 'demand' : 'always'}
+        frameloop="demand"
         gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
       >
+        <HalfRate enabled={!reduced} />
         <WaveField />
         <DriftingStars />
       </Canvas>

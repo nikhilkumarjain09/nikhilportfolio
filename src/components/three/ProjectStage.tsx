@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Float, Sparkles } from '@react-three/drei'
 import * as THREE from 'three'
@@ -289,11 +289,15 @@ const VISUALS: Record<Shape, (p: { a: string; b: string }) => React.ReactElement
   waves: Waves,
 }
 
-function Visual({ shape }: { shape: Shape }) {
+function Visual({ shape, active }: { shape: Shape; active: boolean }) {
   const group = useRef<THREE.Group>(null)
   const scale = useRef(0.001)
   useFrame((state, delta) => {
     if (!group.current) return
+    if (!active) {
+      scale.current = 0.001
+      return
+    }
     scale.current = THREE.MathUtils.damp(scale.current, 1, 5, delta)
     group.current.scale.setScalar(scale.current)
     group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, state.pointer.x * 0.5, 3, delta)
@@ -302,7 +306,7 @@ function Visual({ shape }: { shape: Shape }) {
   const [a, b] = STAGE_COLORS[shape]
   const V = VISUALS[shape]
   return (
-    <group ref={group}>
+    <group ref={group} visible={active}>
       <V a={a} b={b} />
     </group>
   )
@@ -332,6 +336,9 @@ export default function ProjectStage({ project }: { project: ProjectItem }) {
   const visible = useInViewport(wrap)
   const reduced = usePrefersReducedMotion()
   const [a] = STAGE_COLORS[project.shape]
+  // Mount each visual the first time it is shown, then keep it (no re-compiling shaders on every swap)
+  const [seen, setSeen] = useState<Shape[]>([project.shape])
+  if (!seen.includes(project.shape)) setSeen([...seen, project.shape])
 
   return (
     <div ref={wrap} className="absolute inset-0">
@@ -345,10 +352,12 @@ export default function ProjectStage({ project }: { project: ProjectItem }) {
         <pointLight position={[4, 4, 4]} intensity={40} color={a} />
         <pointLight position={[-4, -2, 3]} intensity={20} color="#ffffff" />
         <Float speed={1.6} floatIntensity={0.4} rotationIntensity={0.1}>
-          <Visual key={project.shape} shape={project.shape} />
+          {seen.map((sh) => (
+            <Visual key={sh} shape={sh} active={sh === project.shape} />
+          ))}
         </Float>
         <Pedestal color={a} />
-        <Sparkles key={project.id} count={30} scale={[6, 4, 4]} size={2} speed={0.4} color={a} />
+        <Sparkles count={30} scale={[6, 4, 4]} size={2} speed={0.4} color={a} />
       </Canvas>
     </div>
   )

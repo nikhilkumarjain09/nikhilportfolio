@@ -42,11 +42,10 @@ function useTypewriter(words: string[]) {
   return text
 }
 
-export default function Hero() {
+export default function Hero({ ready = true }: { ready?: boolean }) {
   const role = useTypewriter(ROLES)
   const { scrollY } = useScroll()
   const sceneY = useTransform(scrollY, [0, 700], [0, 140])
-  const sceneScale = useTransform(scrollY, [0, 700], [1, 0.85])
   const textY = useTransform(scrollY, [0, 700], [0, -60])
   const fade = useTransform(scrollY, [0, 500], [1, 0])
 
@@ -62,7 +61,7 @@ export default function Hero() {
         <motion.div style={{ y: textY, opacity: fade }} className="lg:col-span-6 text-left space-y-7">
           <motion.div
             initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.6 }}
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/5 text-xs text-emerald-300 font-mono"
           >
@@ -79,7 +78,7 @@ export default function Hero() {
                 <motion.span
                   className={`block ${line.className}`}
                   initial={{ y: '110%', rotateX: -60, opacity: 0 }}
-                  animate={{ y: '0%', rotateX: 0, opacity: 1 }}
+                  animate={ready ? { y: '0%', rotateX: 0, opacity: 1 } : undefined}
                   transition={{ duration: 0.9, delay: 0.15 + li * 0.12, ease: [0.16, 1, 0.3, 1] }}
                   style={{ transformOrigin: 'bottom', transformPerspective: 600 }}
                 >
@@ -91,7 +90,7 @@ export default function Hero() {
 
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            animate={ready ? { opacity: 1 } : undefined}
             transition={{ delay: 0.6 }}
             className="h-8 flex items-center gap-2 font-mono text-lg md:text-xl"
           >
@@ -102,7 +101,7 @@ export default function Hero() {
 
           <motion.p
             initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.6, delay: 0.7 }}
             className="text-base md:text-lg text-slate-400 max-w-xl leading-relaxed"
           >
@@ -113,7 +112,7 @@ export default function Hero() {
 
           <motion.div
             initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.6, delay: 0.8 }}
             className="flex flex-col sm:flex-row gap-4 pt-2"
           >
@@ -145,7 +144,7 @@ export default function Hero() {
 
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            animate={ready ? { opacity: 1 } : undefined}
             transition={{ delay: 1 }}
             className="flex gap-8 pt-4 border-t border-white/5 max-w-lg"
           >
@@ -160,9 +159,9 @@ export default function Hero() {
 
         {/* 3D scene */}
         <motion.div
-          style={{ y: sceneY, scale: sceneScale }}
+          style={{ y: sceneY }}
           initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
+          animate={ready ? { opacity: 1, scale: 1 } : undefined}
           transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="lg:col-span-6 relative h-[380px] sm:h-[460px] lg:h-[620px]"
         >
@@ -174,7 +173,7 @@ export default function Hero() {
           {/* Floating profile badge */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
             transition={{ delay: 1.2 }}
             className="absolute bottom-6 left-2 sm:left-6 glass-card rounded-xl px-3 py-2.5 flex items-center gap-3 animate-float pointer-events-none"
           >
@@ -186,7 +185,7 @@ export default function Hero() {
           </motion.div>
           <motion.div
             initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
             transition={{ delay: 1.4 }}
             className="absolute top-8 right-2 sm:right-8 glass-card rounded-lg px-3 py-2 text-[11px] font-mono text-slate-300 pointer-events-none animate-float"
             style={{ animationDelay: '1.5s' }}

@@ -19,21 +19,18 @@ export default function SectionHeading({ eyebrow, title, subtitle }: { eyebrow: 
         aria-label={title}
       >
         {words.map((word, wi) => (
-          <span key={wi} className="inline-block whitespace-nowrap mr-[0.28em]" aria-hidden>
-            {word.split('').map((ch, ci) => (
-              <motion.span
-                key={ci}
-                className="inline-block"
-                initial={{ opacity: 0, rotateX: -90, y: 20 }}
-                whileInView={{ opacity: 1, rotateX: 0, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.6, delay: (wi * 6 + ci) * 0.025, ease: [0.16, 1, 0.3, 1] }}
-                style={{ transformOrigin: 'bottom' }}
-              >
-                {ch}
-              </motion.span>
-            ))}
-          </span>
+          <motion.span
+            key={wi}
+            className="inline-block whitespace-nowrap mr-[0.28em]"
+            aria-hidden
+            initial={{ opacity: 0, rotateX: -80, y: 24 }}
+            whileInView={{ opacity: 1, rotateX: 0, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.7, delay: wi * 0.08, ease: [0.16, 1, 0.3, 1] }}
+            style={{ transformOrigin: 'bottom' }}
+          >
+            {word}
+          </motion.span>
         ))}
       </h2>
       <motion.div
